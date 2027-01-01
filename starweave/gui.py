@@ -27,7 +27,7 @@ from .pipeline import Cancelled, Options, stack
 
 ROLES = ('lights', 'darks', 'flats', 'biases')
 NAMES = ('라이트', '다크', '플랫', '바이어스')
-VERSION = '.'.join(__version__.split('.')[:2])
+VERSION = __version__
 GUIDES = (
     '같은 대상을 연속 촬영한 원본을 2장 이상 추가하세요.',
     '라이트와 노출·감도·온도가 같은 차광 사진을 추가하세요.',

@@ -1,6 +1,19 @@
-# StarWeave 0.14
+# StarWeave 0.14.1
 
 천체사진을 정렬하고 여러 장을 합친 다음 선형 상태에서 하늘 배경, 색과 별의 모양을 조절하는 한국어 데스크톱 앱입니다. Windows x64 환경을 기준으로 개발했습니다.
+
+## 설치하기
+
+**Windows 10·11 x64**와 .NET Framework 4.8 이상에서 사용할 수 있는 개인용 무료 프로그램입니다. Windows 설치 파일은 GitHub **Releases → Assets**에 있는 `StarWeave-0.14.1-win-x64.msi`입니다.
+
+1. MSI를 열고 **설치**를 선택합니다. 이 파일에는 코드 서명이 없어 Windows가 게시자를 확인할 수 없다는 경고를 표시할 수 있습니다. 출처가 불분명하거나 해시가 다르면 실행하지 마세요.
+2. 바탕화면의 **StarWeave 0.14.1**을 더블클릭합니다.
+3. 첫 화면에서 **다운로드 및 실행**을 누릅니다. 처음 한 번 Python.org, PyPI와 ESA의 GitHub에서 약 252 MiB를 받아 실행 환경을 만듭니다. 최소 여유 공간은 1.1 GB입니다. 15개 파일의 크기와 SHA-256을 확인합니다. 이때 사용자 사진을 전송하지 않습니다.
+4. 스태킹 화면이 열리면 준비가 끝납니다. 다음부터 일반 편집은 오프라인에서도 가능합니다. 시작 화면에서 **Qt · 라이선스** 또는 F1으로 외부 구성 요소와 개인정보 안내를 확인할 수 있습니다.
+
+Windows 설정의 앱 목록에서 **StarWeave 0.14.1**을 제거할 수 있습니다. 설치 폴더에 사진을 보관하지 마세요. 앱을 닫고 제거하면 설치한 파일과 전용 실행 환경이 정리됩니다. 기존 0.14.0 개인판, 사진 및 사용자가 저장한 결과는 별도로 유지됩니다.
+
+처음에 다운로드가 실패하면 인터넷 연결, 사내 보안 정책과 여유 공간을 확인한 후 다시 실행하세요. 개별 서버가 중단되거나 고정한 버전의 원격 파일이 변경되면 검증이 실패할 수 있습니다. 임의의 대체 파일은 설치하지 않습니다.
 
 ## 사진 보정 순서
 
@@ -11,15 +24,13 @@
 
 자동 검출은 구름, 나무, 성운과 광해를 혼동할 수 있습니다. 밝은 별과 능선은 원본 크기로 확인하세요. 입력 원본은 보관하고 결과 폴더는 따로 지정하세요.
 
-## Windows에서 실행
-
-설치용 MSI가 있는 경우 파일을 더블클릭해 현재 사용자 계정에 설치합니다. 바탕화면이나 시작 메뉴의 **StarWeave**로 실행합니다. 일반 편집에는 Python과 Codex를 따로 설치할 필요가 없습니다. Windows 설정에서 앱을 제거할 수 있습니다.
+## 소스와 개발 환경
 
 이 소스 트리에는 설치본, 개인 사진, 이전 작업, 프로필과 관측별 카탈로그 캐시가 포함되지 않습니다.
 
 ### 소스에서 직접 실행
 
-Python 3.12 x64와 인터넷 연결이 필요합니다. 소스 최상위 폴더에서 PowerShell로 다음 명령을 한 줄씩 실행합니다. Python 실행 명령이 다르면 첫 줄의 python을 해당 실행 파일 경로로 바꿉니다.
+Python 3.12 또는 3.14 x64와 인터넷 연결이 필요합니다. 소스 최상위 폴더에서 PowerShell로 다음 명령을 한 줄씩 실행합니다. Python 실행 명령이 다르면 첫 줄의 python을 해당 실행 파일 경로로 바꿉니다.
 
 ```powershell
 python -m venv .venv
@@ -46,24 +57,18 @@ MCP는 선택 기능입니다. MSI는 서버를 설치하거나 클라이언트 
 - 좌표 풀이는 tetra3 기본 자료를 사용합니다. 측광은 별도 로컬 카탈로그를 선택하거나 Gaia 온라인 조회를 허용해 사용합니다. 온라인 요청에는 하늘 좌표와 시야 정보가 사용됩니다. 사진 원본과 촬영지 GPS를 전송하지 않습니다.
 - 다른 PC에서 특정 카메라 응답이 보이지 않으면 해당 PC에 센서 자료를 준비하거나 일반 RGB 근사를 사용합니다. 사용자 CSV는 홈 아래 `Documents/StarWeave/profiles`에 둡니다. 첫 줄은 `wavelength_nm,R,G,B` 형식이고, 파장은 나노미터 단위이며 RGB 응답은 0~1입니다.
 
-## Windows 패키지 빌드
+## 공개용 Windows MSI 빌드
 
-Python 3.12 x64에서 별도의 깨끗한 빌드 환경을 사용합니다. 아래는 소스 최상위 폴더 기준입니다. 기존 dist 폴더가 있다면 새 출력 위치를 지정하세요.
-
-```powershell
-python -m venv .venv-build
-.\.venv-build\Scripts\python.exe -m pip install . pyinstaller==6.22.3
-.\packaging\build-windows.ps1 -Python .\.venv-build\Scripts\python.exe
-```
-
-완료되면 `dist/StarWeave` 폴더 전체가 독립 실행본입니다. 내부 폴더와 실행 파일을 함께 유지하세요. 빌드 스크립트는 창 초기화와 FITS·TIFF 입출력, 좌표 풀이 데이터 로드를 검사합니다.
-
-MSI가 필요하면 [WiX 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm)의 wix314-binaries.zip을 별도의 빌드 도구 폴더에 압축 해제합니다. 아래 예시는 해당 폴더 이름이 tools-wix인 경우입니다. 새로 빌드한 실행 폴더에 개인 파일이 섞이지 않았는지 먼저 확인하세요.
+소스 폴더에서 Python 3.11 이상과 Windows .NET Framework 4.8의 64비트 C# 컴파일러, [WiX 3.14.1](https://github.com/wixtoolset/wix3/releases/tag/wix3141rtm)을 사용합니다. `wix314-binaries.zip`의 SHA-256은 `6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31`입니다. 압축을 풀어 `tools-wix` 안에 candle.exe와 light.exe가 있도록 둡니다.
 
 ```powershell
-.\.venv-build\Scripts\python.exe -B .\windows\build_msi.py .\dist\StarWeave .\tools-wix .\dist\StarWeave-0.14.0-win-x64.msi
+python -B .\windows\build_msi.py .\tools-wix .\build\cache .\dist\StarWeave-0.14.1-win-x64.msi
 ```
 
-## 배포와 외부 소프트웨어
+빌드 도구는 [고정한 다운로드 목록](runtime.lock.tsv)과 각 배포처의 압축 파일을 대조하고 제거할 파일명만 수집합니다. 각 PC의 첫 실행에서 사용자가 동의한 뒤 동일한 파일을 공식 배포처에서 받아 검증합니다. 빌드용 캐시, 임시 폴더와 설치된 실행 환경은 릴리스에 올리지 마세요. 기존 출력 파일은 덮어쓰지 않습니다.
 
-StarWeave 자체의 공개 이용허락 조건은 아직 지정하지 않았습니다. [외부 소프트웨어 및 데이터 고지](THIRD_PARTY_NOTICES.md)를 확인하세요. 설치 파일을 다른 사람에게 재배포하려면 실제로 포함된 라이브러리별 고지와 소스 제공 조건 등을 추가로 검토해야 합니다.
+`windows/refresh_wheels.py`는 유지보수용 도구입니다. Windows에서 packaging을 설치한 별도 환경으로 실행하면 고정해 둔 Python과 PyPI 패키지 정보를 검사하고 windows/lock.tsv와 라이선스 목록을 생성합니다. 버전 변경 시에는 원본 프로젝트 및 서명·해시를 다시 확인하고 ESA tetra3도 포함한 runtime.lock.tsv와 공지를 갱신하세요.
+
+## 사용 허락과 외부 소프트웨어
+
+개인 사진 편집을 위해 무료로 설치하고 사용할 수 있습니다. 이 저장소의 공개가 StarWeave 소스 전체에 오픈소스 라이선스를 부여하는 것은 아닙니다. 외부 구성 요소는 각 라이선스를 따릅니다. [사용 조건과 개인정보 안내](NOTICE.md), [외부 소프트웨어 및 데이터 고지](THIRD_PARTY_NOTICES.md)를 확인하세요.

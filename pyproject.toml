@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "starweave"
-version = "0.14.0"
+version = "0.14.1"
 description = "Astronomical stacking, sky extraction, plate solving, spectrophotometric calibration, spatial deconvolution, star separation and color finishing"
 readme = "README.md"
 requires-python = ">=3.11"

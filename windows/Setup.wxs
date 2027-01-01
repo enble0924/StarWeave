@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-  <Product Id="*" Name="StarWeave" Manufacturer="StarWeave" Language="1042" Codepage="949">
+  <Product Id="*" Name="StarWeave 0.14.1" Manufacturer="StarWeave" Language="1042" Codepage="949">
     <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
              InstallPrivileges="limited" SummaryCodepage="949" />
     <MajorUpgrade DowngradeErrorMessage="더 최신 버전의 StarWeave가 이미 설치되어 있습니다."
@@ -9,28 +9,32 @@
     <Icon Id="StarWeave.ico" SourceFile="$(var.IconSource)" />
     <Property Id="ARPPRODUCTICON" Value="StarWeave.ico" />
     <SetProperty Id="ARPINSTALLLOCATION" Value="[APPDIR]" After="CostFinalize" />
-    <Property Id="WIXUI_INSTALLDIR" Value="APPDIR" />
-    <Condition Message="64비트 Windows에서 설치해 주세요.">Installed OR VersionNT64</Condition>
+    <Property Id="ARPNOMODIFY" Value="1" />
+    <Property Id="DefaultUIFont" Value="Body" />
+    <Property Id="DOTNET48">
+      <RegistrySearch Id="ReadFramework" Root="HKLM" Key="SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" Name="Release" Type="raw" Win64="yes" />
+    </Property>
+    <Condition Message="Windows 10 또는 11 x64와 .NET Framework 4.8 이상이 필요합니다. Windows 업데이트 후 다시 시도하세요.">Installed OR (VersionNT64 AND DOTNET48 AND DOTNET48 &gt;= "#528040")</Condition>
     <Directory Id="TARGETDIR" Name="SourceDir">
       <Directory Id="LocalAppDataFolder">
         <Directory Id="ProgramsLocal" Name="Programs">
-          <Directory Id="APPDIR" Name="StarWeave" />
+          <Directory Id="APPDIR" Name="StarWeave Public" />
         </Directory>
       </Directory>
       <Directory Id="DesktopFolder" />
       <Directory Id="ProgramMenuFolder" />
     </Directory>
     <DirectoryRef Id="APPDIR">
-      <Component Id="Links" Guid="70273e4a-8438-4539-a250-1e30ebc08afd" Win64="yes">
-        <RegistryValue Root="HKCU" Key="Software\StarWeave" Name="DesktopApp"
+      <Component Id="Links" Guid="2a473a60-4ccd-4a99-8145-7250bf891207" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\StarWeave Public" Name="DesktopApp"
                        Type="string" Value="[ProductVersion]" KeyPath="yes" />
         <Shortcut Id="DesktopLink" Directory="DesktopFolder" Target="[APPDIR]StarWeave.exe"
-                  Name="StarWeave" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
-          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Desktop" />
+                  Name="StarWeave 0.14.1" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Public" />
         </Shortcut>
         <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Target="[APPDIR]StarWeave.exe"
-                  Name="StarWeave" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
-          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Desktop" />
+                  Name="StarWeave 0.14.1" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Public" />
         </Shortcut>
       </Component>
     </DirectoryRef>
@@ -38,9 +42,54 @@
       <ComponentRef Id="Links" />
     </Feature>
     <UI>
-      <UIRef Id="WixUI_InstallDir" />
-      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="10">NOT Installed</Publish>
-      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
+      <TextStyle Id="Body" FaceName="Malgun Gothic" Size="9" Red="27" Green="49" Blue="69" />
+      <TextStyle Id="Title" FaceName="Malgun Gothic" Size="14" Bold="yes" Red="17" Green="55" Blue="81" />
+      <TextStyle Id="Accent" FaceName="Malgun Gothic" Size="9" Bold="yes" Red="0" Green="105" Blue="99" />
+      <Dialog Id="SetupDialog" Width="360" Height="225" Title="StarWeave 설치">
+        <Control Id="Heading" Type="Text" X="20" Y="16" Width="325" Height="28" Text="{\Title}StarWeave  0.14.1" />
+        <Control Id="Sub" Type="Text" X="21" Y="49" Width="320" Height="16" Text="{\Accent}천체사진 스태킹과 보정  ·  Windows x64" />
+        <Control Id="Info" Type="Text" X="21" Y="78" Width="317" Height="34" Text="현재 사용자 계정에 설치하고 바탕화면과 시작 메뉴에 바로가기를 추가합니다." />
+        <Control Id="Web" Type="Text" X="21" Y="119" Width="317" Height="50" Text="첫 실행 시 동의하면 Python.org, PyPI와 GitHub에서 약 252 MiB의 파일을 내려받습니다. 1.1 GB 이상의 여유 공간을 확보하세요. Qt 및 PySide6는 LGPL v3을 따릅니다." />
+        <Control Id="Line" Type="Line" X="18" Y="173" Width="324" Height="1" />
+        <Control Id="Install" Type="PushButton" X="181" Y="187" Width="76" Height="24" Default="yes" Text="설치">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+        <Control Id="Back" Type="PushButton" X="264" Y="187" Width="76" Height="24" Cancel="yes" Text="취소">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+      </Dialog>
+      <Dialog Id="Maintenance" Width="340" Height="153" Title="StarWeave 관리">
+        <Control Id="Title" Type="Text" X="18" Y="15" Width="308" Height="27" Text="{\Title}StarWeave  0.14.1" />
+        <Control Id="Text" Type="Text" X="19" Y="53" Width="306" Height="42" Text="이미 설치되어 있습니다. 앱과 전용 실행 환경을 제거하려면 열려 있는 StarWeave를 먼저 닫으세요." />
+        <Control Id="Cancel" Type="PushButton" X="245" Y="112" Width="76" Height="24" Default="yes" Cancel="yes" Text="닫기">
+          <Publish Event="EndDialog" Value="Exit">1</Publish>
+        </Control>
+        <Control Id="Remove" Type="PushButton" X="163" Y="112" Width="76" Height="24" Text="제거">
+          <Publish Property="REMOVE" Value="ALL" Order="1">1</Publish>
+          <Publish Event="EndDialog" Value="Return" Order="2">1</Publish>
+        </Control>
+      </Dialog>
+      <Dialog Id="Working" Width="340" Height="113" Title="StarWeave" Modeless="yes" NoMinimize="yes">
+        <Control Id="Info" Type="Text" TabSkip="no" X="19" Y="20" Width="305" Height="25" Text="{\Accent}StarWeave  ·  파일을 처리하고 있습니다." />
+        <Control Id="Bar" Type="ProgressBar" X="20" Y="59" Width="300" Height="13" ProgressBlocks="yes">
+          <Subscribe Event="SetProgress" Attribute="Progress" />
+        </Control>
+      </Dialog>
+      <Dialog Id="Finished" Width="340" Height="152" Title="StarWeave" NoMinimize="yes">
+        <Control Id="Title" Type="Text" X="18" Y="15" Width="308" Height="27" Text="{\Title}작업을 마쳤습니다" />
+        <Control Id="Next" Type="Text" X="19" Y="54" Width="303" Height="48" Text="바탕화면의 StarWeave 0.14.1을 열고 ‘다운로드 및 실행’을 누르세요. 첫 준비가 끝나면 편집 창이 열립니다.">
+          <Condition Action="hide">REMOVE="ALL"</Condition>
+        </Control>
+        <Control Id="Close" Type="PushButton" X="245" Y="111" Width="76" Height="24" Default="yes" Cancel="yes" Text="닫기">
+          <Publish Event="EndDialog" Value="Return">1</Publish>
+        </Control>
+      </Dialog>
+      <InstallUISequence>
+        <Show Dialog="SetupDialog" After="CostFinalize">NOT Installed AND NOT REMOVE AND UILevel=5</Show>
+        <Show Dialog="Maintenance" After="SetupDialog">Installed AND NOT REMOVE AND NOT REINSTALL AND UILevel=5</Show>
+        <Show Dialog="Working" Before="ExecuteAction">UILevel=5</Show>
+        <Show Dialog="Finished" OnExit="success">UILevel=5</Show>
+      </InstallUISequence>
     </UI>
   </Product>
 </Wix>

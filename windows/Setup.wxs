@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*" Name="StarWeave" Manufacturer="StarWeave" Language="1042" Codepage="949">
+    <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser"
+             InstallPrivileges="limited" SummaryCodepage="949" />
+    <MajorUpgrade DowngradeErrorMessage="더 최신 버전의 StarWeave가 이미 설치되어 있습니다."
+                  AllowSameVersionUpgrades="yes" Schedule="afterInstallInitialize" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
+    <Icon Id="StarWeave.ico" SourceFile="$(var.IconSource)" />
+    <Property Id="ARPPRODUCTICON" Value="StarWeave.ico" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[APPDIR]" After="CostFinalize" />
+    <Property Id="WIXUI_INSTALLDIR" Value="APPDIR" />
+    <Condition Message="64비트 Windows에서 설치해 주세요.">Installed OR VersionNT64</Condition>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsLocal" Name="Programs">
+          <Directory Id="APPDIR" Name="StarWeave" />
+        </Directory>
+      </Directory>
+      <Directory Id="DesktopFolder" />
+      <Directory Id="ProgramMenuFolder" />
+    </Directory>
+    <DirectoryRef Id="APPDIR">
+      <Component Id="Links" Guid="70273e4a-8438-4539-a250-1e30ebc08afd" Win64="yes">
+        <RegistryValue Root="HKCU" Key="Software\StarWeave" Name="DesktopApp"
+                       Type="string" Value="[ProductVersion]" KeyPath="yes" />
+        <Shortcut Id="DesktopLink" Directory="DesktopFolder" Target="[APPDIR]StarWeave.exe"
+                  Name="StarWeave" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Desktop" />
+        </Shortcut>
+        <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Target="[APPDIR]StarWeave.exe"
+                  Name="StarWeave" WorkingDirectory="APPDIR" Icon="StarWeave.ico">
+          <ShortcutProperty Key="System.AppUserModel.ID" Value="StarWeave.Desktop" />
+        </Shortcut>
+      </Component>
+    </DirectoryRef>
+    <Feature Id="DesktopApp" Title="StarWeave" Level="1">
+      <ComponentRef Id="Links" />
+    </Feature>
+    <UI>
+      <UIRef Id="WixUI_InstallDir" />
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="VerifyReadyDlg" Order="10">NOT Installed</Publish>
+      <Publish Dialog="VerifyReadyDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="10">NOT Installed</Publish>
+    </UI>
+  </Product>
+</Wix>

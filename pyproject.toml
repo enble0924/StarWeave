@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "starweave"
+version = "0.14.0"
+description = "Astronomical stacking, sky extraction, plate solving, spectrophotometric calibration, spatial deconvolution, star separation and color finishing"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=1.26", "scipy>=1.12", "opencv-python-headless>=4.9",
+  "astropy>=6", "tifffile>=2024.2", "rawpy>=0.27.1", "Pillow>=10",
+  "PySide6>=6.7",
+  "tetra3 @ https://github.com/esa/tetra3/archive/f9fa2eb9a32a5efc529e2d86f0b59f35b1e9028d.zip#sha256=6a4731ad68ef25fe1c591699ce5ab220ecb08673af36fd8128654671b34500a6",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=8"]
+mcp = ["mcp>=1.20,<2"]
+
+[project.scripts]
+starweave-mcp = "starweave.mcp_server:main"
+
+[project.gui-scripts]
+starweave = "starweave.gui:run"
+
+[tool.setuptools]
+packages = ["starweave"]
+
+[tool.setuptools.package-data]
+starweave = ["StarWeave.ico"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
